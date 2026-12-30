@@ -40,9 +40,11 @@ static void get_formats_from_channels_amount(unsigned int channels_amount,
     }
 }
 
-Texture::Texture() : id(0), b_has_transparency(false) { }
+Texture::Texture() : id(0), b_has_transparency(false) {
+}
 
-Texture::Texture(const Texture& texture) : id(texture.id), b_has_transparency(texture.has_transparency()) { }
+Texture::Texture(const Texture& texture) : id(texture.id), b_has_transparency(texture.has_transparency()) {
+}
 
 Texture& Texture::operator=(const Texture& texture) {
     id = texture.id;
@@ -55,7 +57,9 @@ void Texture::init() {
 }
 
 void Texture::free() {
-    if(id == 0) { return; }
+    if(id == 0) {
+        return;
+    }
     glDeleteTextures(1, &id);
     id = 0;
 }
@@ -72,10 +76,8 @@ void Texture::create(unsigned int internal_format,
     glTexImage2D(GL_TEXTURE_2D, 0, internal_format, width, height, 0, format, type, data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
-    b_has_transparency = format == GL_RGBA
-                         || format == GL_BGRA
-                         || format == GL_RGBA_INTEGER
-                         || format == GL_BGRA_INTEGER;
+    b_has_transparency =
+        format == GL_RGBA || format == GL_BGRA || format == GL_RGBA_INTEGER || format == GL_BGRA_INTEGER;
 }
 
 void Texture::create(const Image& image, bool srgb) {
@@ -100,8 +102,6 @@ void Texture::create(unsigned char r, unsigned char g, unsigned char b) {
 }
 
 void Texture::create(const tinygltf::Image& image, const tinygltf::Sampler& sampler, bool srgb) {
-    if(image.uri.empty()) { throw std::runtime_error("Unhandled case: tinygltf::Image without URI."); }
-
     const Texture* asset_manager_texture = AssetManager::get_texture_ptr(image.uri);
     if(asset_manager_texture != nullptr) {
         id = asset_manager_texture->get_id();
@@ -120,7 +120,9 @@ void Texture::create(const tinygltf::Image& image, const tinygltf::Sampler& samp
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, sampler.minFilter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, sampler.magFilter);
 
-    AssetManager::add_texture(image.uri, *this);
+    if(!image.uri.empty()) {
+        AssetManager::add_texture(image.uri, *this);
+    }
 }
 
 void Texture::bind(unsigned int texture_unit) const {

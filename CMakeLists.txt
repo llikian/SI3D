@@ -1,6 +1,6 @@
 # Global Project Configuration
 cmake_minimum_required(VERSION 3.26)
-project(VoxelVerse)
+project(SI3D)
 
 # Find Packages
 find_package(OpenGL REQUIRED)

@@ -4,6 +4,7 @@
  **************************************************************************************************/
 
 #include "applications/Application.hpp"
+#include <thread>
 
 #include "assets/AssetManager.hpp"
 #include "engine/Context.hpp"
@@ -37,7 +38,9 @@ Application::Application()
     event_handler.add_event_listener(CURSOR_POSITION_EVENT, [this] {
         EventHandler& event_handler = Context::event_handler();
         vec2 offset = event_handler.get_mouse_offset();
-        if(!event_handler.is_cursor_visible()) { camera.look_around(offset.y, offset.x); }
+        if(!event_handler.is_cursor_visible()) {
+            camera.look_around(offset.y, offset.x);
+        }
     });
 
     /* ---- ImGui ---- */
@@ -60,6 +63,9 @@ Application::~Application() {
 }
 
 void Application::run() {
+    // scene_graph.add_gltf_scene_node("bistro", 0, "data/bistro/exterior.gltf");
+    scene_graph.add_gltf_scene_node("square", 0, "data/emerald_night/emerald_night.gltf");
+
     /* Main Loop */
     while(!Context::window().should_close()) {
         Context::event_handler().poll_and_handle_events();
@@ -87,9 +93,13 @@ void Application::draw() {
     background_shader.set_uniform("u_sky_color_low", sky_color_low);
     background_shader.set_uniform("u_sky_color_high", sky_color_high);
 
-    if(Context::event_handler().is_wireframe_enabled()) { glPolygonMode(GL_FRONT_AND_BACK, GL_FILL); }
+    if(Context::event_handler().is_wireframe_enabled()) {
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    }
     AssetManager::get_mesh("screen").draw();
-    if(Context::event_handler().is_wireframe_enabled()) { glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); }
+    if(Context::event_handler().is_wireframe_enabled()) {
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    }
 
     /* ---- Scene ---- */
     scene_graph.draw(frustum);
