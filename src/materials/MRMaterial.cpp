@@ -12,7 +12,8 @@ MRMaterial::MRMaterial(const std::string& name)
       metallic(0.0f), // Dielectric
       roughness(0.5f),
       reflectance(0.5f) // Index of Refraction = 1.5f, 4% reflectance
-{ }
+{
+}
 
 void MRMaterial::update_shader_uniforms(const Shader* shader) const {
     base_color_map.bind(0);
@@ -35,6 +36,8 @@ void MRMaterial::add_to_object_editor() {
     ImGui::Image(metallic_roughness_map.get_id(), ImVec2(128.0f, 128.0f));
     ImGui::SameLine();
     ImGui::Image(normal_map.get_id(), ImVec2(128.0f, 128.0f));
+    ImGui::SameLine();
+    ImGui::Image(emissive_map.get_id(), ImVec2(128.0f, 128.0f));
     ImGui::ColorEdit4("base_color", &base_color.x);
     ImGui::SliderFloat("Metallic", &metallic, 0.0f, 1.0f);
     ImGui::SliderFloat("Roughness", &roughness, 0.0f, 1.0f);

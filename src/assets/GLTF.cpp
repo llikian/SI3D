@@ -118,6 +118,16 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
                                                 model.samplers[t_texture.sampler],
                                                 false);
                 }
+
+                int emissive_texture_index = t_material.emissiveTexture.index;
+                if(emissive_texture_index == -1) {
+                    material->emissive_map.create(vec3(1.0f, 1.0f, 1.0f));
+                } else {
+                    const tinygltf::Texture& t_texture = model.textures[emissive_texture_index];
+                    material->emissive_map.create(model.images[t_texture.source],
+                                                  model.samplers[t_texture.sampler],
+                                                  false);
+                }
             }
 
             switch(t_primitive.mode) {
