@@ -39,5 +39,6 @@ struct MRMaterial : Material {
     Texture metallic_roughness_map; ///< The green channel is a roughness map / The blue channel is a metallic map.
     float reflectance;              ///< Fresnel reflectance at normal incidence angle (When view direction == normal).
     Texture normal_map;
+    vec3 emissive_factor;
     Texture emissive_map;
 };

@@ -119,6 +119,10 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
                                                 false);
                 }
 
+                material->emissive_factor = vec3(t_material.emissiveFactor[0],
+                                                 t_material.emissiveFactor[1],
+                                                 t_material.emissiveFactor[2]);
+
                 int emissive_texture_index = t_material.emissiveTexture.index;
                 if(emissive_texture_index == -1) {
                     material->emissive_map.create(vec3(1.0f, 1.0f, 1.0f));
@@ -126,7 +130,7 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
                     const tinygltf::Texture& t_texture = model.textures[emissive_texture_index];
                     material->emissive_map.create(model.images[t_texture.source],
                                                   model.samplers[t_texture.sampler],
-                                                  false);
+                                                  true);
                 }
             }
 

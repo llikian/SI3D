@@ -11,7 +11,8 @@ MRMaterial::MRMaterial(const std::string& name)
     : Material(name),
       metallic(0.0f), // Dielectric
       roughness(0.5f),
-      reflectance(0.5f) // Index of Refraction = 1.5f, 4% reflectance
+      reflectance(0.5f), // Index of Refraction = 1.5f, 4% reflectance
+      emissive_factor(0.0f)
 {
 }
 
@@ -19,11 +20,13 @@ void MRMaterial::update_shader_uniforms(const Shader* shader) const {
     base_color_map.bind(0);
     metallic_roughness_map.bind(1);
     normal_map.bind(2);
+    emissive_map.bind(3);
 
     shader->set_uniform_if_exists("u_base_color", base_color);
     shader->set_uniform_if_exists("u_metallic", metallic);
     shader->set_uniform_if_exists("u_roughness", roughness);
     shader->set_uniform_if_exists("u_reflectance", reflectance);
+    shader->set_uniform_if_exists("u_emissive_color", emissive_factor);
 }
 
 bool MRMaterial::has_transparency() const {
@@ -42,4 +45,5 @@ void MRMaterial::add_to_object_editor() {
     ImGui::SliderFloat("Metallic", &metallic, 0.0f, 1.0f);
     ImGui::SliderFloat("Roughness", &roughness, 0.0f, 1.0f);
     ImGui::SliderFloat("Reflectance", &reflectance, 0.35f, 0.56f);
+    ImGui::ColorEdit3("emissive_factor", &emissive_factor.x);
 }

@@ -22,10 +22,12 @@ uniform Light u_light;
 
 layout (binding = 0) uniform sampler2D u_base_color_map;
 layout (binding = 1) uniform sampler2D u_metallic_roughness_map;
+layout (binding = 3) uniform sampler2D u_emissive_map;
 uniform vec4 u_base_color;
 uniform float u_metallic;
 uniform float u_roughness;
 uniform float u_reflectance;
+uniform vec3 u_emissive_color;
 
 // Needs to be defined in another .frag file.
 void get_directions(out vec3 normal, out vec3 light_direction, out vec3 view_direction);
@@ -95,5 +97,7 @@ void main() {
     float roughness = u_roughness * metallic_roughness.y;
     roughness = max(roughness * roughness, 0.01f);
 
-    frag_color.rgb = brdf(base_color.rgb, metallic, roughness);
+    vec3 emissive = u_emissive_color * texture(u_emissive_map, v_tex_coords).rgb;
+
+    frag_color.rgb = brdf(base_color.rgb, metallic, roughness) + emissive;
 }
