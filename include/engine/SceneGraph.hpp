@@ -64,7 +64,6 @@ public:
 
     bool are_AABBs_drawn;
     bool are_normals_drawn;
-    bool are_lights_drawn;
     bool is_wireframe_drawn;
     std::size_t total_drawn_objects;
 
@@ -81,7 +80,6 @@ private:
 
     void draw(const Frustum& frustum, std::size_t node_index);
     void draw(const mat4& view_projection, const Shader& shader, std::size_t node_index) const;
-    void draw_lights(const Frustum& frustum) const;
 
     void update_transform_and_children(std::size_t node_index = 0);
     void force_update_transform_and_children(std::size_t node_index = 0);

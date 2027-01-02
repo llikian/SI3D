@@ -25,7 +25,6 @@ bool is_mouse_hovering_imgui() {
 SceneGraph::SceneGraph(Camera& camera)
     : are_AABBs_drawn(false),
       are_normals_drawn(false),
-      are_lights_drawn(true),
       is_wireframe_drawn(true),
       active_camera(&camera),
       last_lights_shader_id(0),
@@ -62,9 +61,7 @@ SceneGraph::SceneGraph(Camera& camera)
     add_simple_node("Scene Graph", INVALID_INDEX);
 
     /* ---- Light ---- */
-    /* Scenes that import lights from their glTF file replace this default light. */
-    std::size_t light_node_index = add_mesh_node("Light", 0, AssetManager::get_mesh_ptr("icosphere 1"), SHADER_FLAT);
-    add_color_to_node(light_node_index, vec4(1.0f));
+    std::size_t light_node_index = add_simple_node("Light", 0);
     transforms[light_node_index].set_local_position(0.0f, 10.0f, 0.0f);
 
     add_light_to_node(light_node_index, Light{ .name = "Default Light" });
@@ -137,8 +134,6 @@ void SceneGraph::draw(const Frustum& frustum) {
     last_lights_shader_id = 0; // The lights moved, so their uniforms have to be uploaded again.
 
     draw(frustum, 0);
-
-    if(are_lights_drawn) { draw_lights(frustum); }
 
     if(selected_node != INVALID_INDEX && nodes[selected_node].type == Node::Type::MESH) {
         mat4 mvp = frustum.view_projection * transforms[selected_node].get_global_model_const_reference();
@@ -220,6 +215,13 @@ std::size_t SceneGraph::add_light_to_node(std::size_t node_index, const Light& l
 
     lights[light_index].node_index = node_index;
     nodes[node_index].light_index = light_index;
+
+    if(nodes[node_index].type != Node::Type::MESH) {
+        nodes[node_index].type = Node::Type::MESH;
+        nodes[node_index].drawable_index = add_mesh(AssetManager::get_mesh_ptr("icosphere 1"));
+        nodes[node_index].shader_name = SHADER_FLAT;
+        add_color_to_node(node_index, vec4(1.0f));
+    }
 
     return light_index;
 }
@@ -529,21 +531,6 @@ void SceneGraph::upload_lights(const Shader& shader) const {
         shader.set_uniform_if_exists(prefix + "range", light.range);
         shader.set_uniform_if_exists(prefix + "inner_cone_cosine", light.inner_cone_cosine);
         shader.set_uniform_if_exists(prefix + "outer_cone_cosine", light.outer_cone_cosine);
-    }
-}
-
-void SceneGraph::draw_lights(const Frustum& frustum) const {
-    static const Shader& shader = AssetManager::get_shader(SHADER_FLAT);
-    static const Mesh* mesh = AssetManager::get_mesh_ptr("icosphere 2");
-
-    shader.use();
-    shader.set_uniform("u_color", vec4(1.0f));
-
-    for(const Light& light : lights) {
-        const mat4& global_model = transforms[light.node_index].get_global_model_const_reference();
-
-        shader.set_uniform("u_mvp", frustum.view_projection * global_model);
-        mesh->draw();
     }
 }
 
