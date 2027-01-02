@@ -264,7 +264,19 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
     }
 
     /* ---- Scenes ---- */
-    if(!model.lights.empty()) { scene_graph->lights.clear(); }
+    if(!model.lights.empty()) {
+        for(Light& light : scene_graph->lights) {
+            Node& node = scene_graph->nodes[light.node_index];
+
+            if(node.children.empty()) {
+                scene_graph->remove_node(light.node_index);
+            } else {
+                node.light_index = INVALID_INDEX;
+            }
+        }
+
+        scene_graph->lights.clear();
+    }
 
     if(model.scenes.size() == 0) {
         throw std::runtime_error("Unhandled case, no scene in GLTF file.");

@@ -36,6 +36,8 @@ public:
     std::size_t add_material_to_node(std::size_t node_index, Material* material);
     std::size_t add_light_to_node(std::size_t node_index, const Light& light);
 
+    void remove_node(std::size_t node_index);
+
     void add_imgui_node_tree();
     void add_object_editor_to_imgui_window();
 
@@ -87,7 +89,6 @@ private:
 
     std::size_t add_node(ADD_NODE_PARAMETERS, Node::Type type);
 
-    void remove_node(std::size_t node_index);
     void set_node_to_dead(std::size_t node_index);
     void remove_child_from_parent(std::size_t node_index);
 
