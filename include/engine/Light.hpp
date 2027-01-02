@@ -47,6 +47,6 @@ struct Light {
     float inner_cone_cosine = 1.0f;           ///< The cosine of the spot's inner cone angle.
     float outer_cone_cosine = 0.0f;           ///< The cosine of the spot's outer cone angle.
     std::size_t node_index = INVALID_INDEX;   ///< The index of the node carrying the light.
-    vec3 position;                            ///< The light's global position. Updated every frame.
+    vec3 position = vec3(0.0f);               ///< The light's global position. Updated every frame.
     vec3 direction = vec3(0.0f, 0.0f, -1.0f); ///< The light's global direction. Updated every frame.
 };

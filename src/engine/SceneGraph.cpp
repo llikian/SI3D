@@ -28,7 +28,7 @@ SceneGraph::SceneGraph(Camera& camera)
       are_lights_drawn(true),
       is_wireframe_drawn(true),
       active_camera(&camera),
-      lights_upload_shader_id(0),
+      last_lights_shader_id(0),
       selected_node(INVALID_INDEX),
       should_open_add_node_popup(false),
       add_node_child_parent(INVALID_INDEX),
@@ -134,7 +134,7 @@ void SceneGraph::draw(const Frustum& frustum) {
         light.position = transforms[light.node_index].get_global_position();
         light.direction = normalize(global_model * vec3(0.0f, 0.0f, -1.0f));
     }
-    lights_upload_shader_id = 0; // The lights moved, so their uniforms have to be uploaded again.
+    last_lights_shader_id = 0; // The lights moved, so their uniforms have to be uploaded again.
 
     draw(frustum, 0);
 
@@ -511,8 +511,8 @@ void SceneGraph::draw(const mat4& view_projection, const Shader& shader, std::si
 }
 
 void SceneGraph::upload_lights(const Shader& shader) const {
-    if(shader.get_id() == lights_upload_shader_id) { return; }
-    lights_upload_shader_id = shader.get_id();
+    if(shader.get_id() == last_lights_shader_id) { return; }
+    last_lights_shader_id = shader.get_id();
 
     const int light_count = static_cast<int>(std::min(lights.size(), static_cast<std::size_t>(MAX_LIGHTS)));
     shader.set_uniform_if_exists("u_light_count", light_count);
