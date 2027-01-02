@@ -69,7 +69,7 @@ public:
 private:
     Camera* active_camera;
 
-    unsigned int last_lights_shader_id; ///< The id of the last program the lights were uploaded to.
+    mutable unsigned int last_lights_shader_id; ///< The id of the last program the lights were uploaded to.
 
     /**
      * @brief Uploads the lights' uniforms to a program, unless it already has them from a previous draw.
