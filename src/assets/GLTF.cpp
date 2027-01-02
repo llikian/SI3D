@@ -6,6 +6,7 @@
 #include "assets/GLTF.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 #include "assets/AssetManager.hpp"
 #include "engine/SceneGraph.hpp"
@@ -263,6 +264,8 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
     }
 
     /* ---- Scenes ---- */
+    if(!model.lights.empty()) { scene_graph->lights.clear(); }
+
     if(model.scenes.size() == 0) {
         throw std::runtime_error("Unhandled case, no scene in GLTF file.");
     } else if(model.scenes.size() == 1) {
@@ -272,7 +275,7 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
         }
 
         for(int node_index : t_scene.nodes) {
-            add_node(model.nodes, model.nodes[node_index], scene_graph, scene_node_index);
+            add_node(model.nodes, model.nodes[node_index], model.lights, scene_graph, scene_node_index);
         }
     } else {
         unsigned int i = 0;
@@ -283,7 +286,7 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
                                              scene_node_index);
 
             for(int node_index : t_scene.nodes) {
-                add_node(model.nodes, model.nodes[node_index], scene_graph, sg_node_index);
+                add_node(model.nodes, model.nodes[node_index], model.lights, scene_graph, sg_node_index);
             }
 
             ++i;
@@ -293,6 +296,7 @@ void GLTF::Scene::load(const std::filesystem::path& path, SceneGraph* scene_grap
 
 void GLTF::Scene::add_node(const std::vector<tinygltf::Node>& t_nodes,
                            const tinygltf::Node& t_node,
+                           const std::vector<tinygltf::Light>& t_lights,
                            SceneGraph* scene_graph,
                            int sg_parent_index) {
     if(t_node.mesh == -1) {
@@ -350,7 +354,27 @@ void GLTF::Scene::add_node(const std::vector<tinygltf::Node>& t_nodes,
         }
     }
 
+    /* ---- Light ---- */
+    if(t_node.light != -1 && t_node.light < static_cast<int>(t_lights.size())) {
+        const tinygltf::Light& t_light = t_lights[static_cast<std::size_t>(t_node.light)];
+        Light light;
+
+        light.name = t_light.name.empty() ? "Light " + std::to_string(t_node.light) : t_light.name;
+        light.type = t_light.type == "directional" ? Light::Type::DIRECTIONAL
+                   : (t_light.type == "spot"       ? Light::Type::SPOT : Light::Type::POINT);
+        light.color = t_light.color.size() == 3 ? vec3(static_cast<float>(t_light.color[0]),
+                                                       static_cast<float>(t_light.color[1]),
+                                                       static_cast<float>(t_light.color[2]))
+                                               : vec3(1.0f); // 'color' is optional.
+        light.intensity = static_cast<float>(t_light.intensity);
+        light.range = static_cast<float>(t_light.range);
+        light.inner_cone_cosine = static_cast<float>(std::cos(t_light.spot.innerConeAngle));
+        light.outer_cone_cosine = static_cast<float>(std::cos(t_light.spot.outerConeAngle));
+
+        scene_graph->add_light_to_node(static_cast<std::size_t>(sg_parent_index), light);
+    }
+
     for(int node_index : t_node.children) {
-        add_node(t_nodes, t_nodes[node_index], scene_graph, sg_parent_index);
+        add_node(t_nodes, t_nodes[node_index], t_lights, scene_graph, sg_parent_index);
     }
 }

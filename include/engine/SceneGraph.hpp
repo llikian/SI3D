@@ -10,6 +10,7 @@
 #include "assets/GLTF.hpp"
 #include "assets/Shader.hpp"
 #include "culling/AABB.hpp"
+#include "engine/Light.hpp"
 #include "mesh/Mesh.hpp"
 #include "Node.hpp"
 
@@ -33,6 +34,7 @@ public:
     std::size_t add_mesh(const Mesh* mesh);
     std::size_t add_color_to_node(std::size_t node_index, const vec4& color);
     std::size_t add_material_to_node(std::size_t node_index, Material* material);
+    std::size_t add_light_to_node(std::size_t node_index, const Light& light);
 
     void add_imgui_node_tree();
     void add_object_editor_to_imgui_window();
@@ -55,22 +57,29 @@ public:
     std::vector<const Mesh*> meshes;
     std::vector<Material*> materials;
     std::vector<vec4> colors;
+    std::vector<Light> lights;
     std::vector<GLTF::Scene> gltf_scenes;
 
     bool are_AABBs_drawn;
     bool are_normals_drawn;
+    bool are_lights_drawn;
     bool is_wireframe_drawn;
     std::size_t total_drawn_objects;
 
 private:
     Camera* active_camera;
 
-    std::size_t light_node_index;
-    vec3 light_position;
-    vec3 light_color;
+    unsigned int lights_upload_shader_id; ///< The id of the program the lights were last uploaded to.
+
+    /**
+     * @brief Uploads the lights' uniforms to a program, unless it already has them from a previous draw.
+     * @param shader The shader program the lights are uploaded to.
+     */
+    void upload_lights(const Shader& shader) const;
 
     void draw(const Frustum& frustum, std::size_t node_index);
     void draw(const mat4& view_projection, const Shader& shader, std::size_t node_index) const;
+    void draw_lights(const Frustum& frustum) const;
 
     void update_transform_and_children(std::size_t node_index = 0);
     void force_update_transform_and_children(std::size_t node_index = 0);

@@ -48,6 +48,7 @@ namespace GLTF {
 
         void add_node(const std::vector<tinygltf::Node>& t_nodes,
                       const tinygltf::Node& t_node,
+                      const std::vector<tinygltf::Light>& t_lights,
                       SceneGraph* scene_graph,
                       int sg_parent_index);
 

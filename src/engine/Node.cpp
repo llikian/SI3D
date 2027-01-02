@@ -14,5 +14,6 @@ Node::Node(const std::string& name, std::size_t parent, Type type)
       color_index(INVALID_INDEX),
       scene_index(INVALID_INDEX),
       material_index(INVALID_INDEX),
+      light_index(INVALID_INDEX),
       is_visible(true),
       is_selected(false) {}

@@ -32,6 +32,7 @@ struct Node {
     std::size_t color_index;    ///< The index of the node's color. INVALID_INDEX if no color.
     std::size_t scene_index;    ///< The index of the node's scene. INVALID_INDEX if not a scene.
     std::size_t material_index; ///< The index of the node's material. INVALID_INDEX if no material.
+    std::size_t light_index;    ///< The index of the node's light. INVALID_INDEX if the node carries no light.
 
     bool is_visible;  ///< Whether the node is visible.
     bool is_selected; ///< Whether the node is selected.

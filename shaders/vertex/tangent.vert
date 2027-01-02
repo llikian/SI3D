@@ -12,7 +12,9 @@ layout (location = 2) in vec2 a_tex_coords;
 layout (location = 4) in vec4 a_tangent;
 
 out vec2 v_tex_coords;
-out vec3 v_tangent_light_position;
+out vec3 v_tangent;
+out vec3 v_bitangent;
+out vec3 v_normal_tangent;
 out vec3 v_tangent_view_position;
 out vec3 v_tangent_position;
 
@@ -20,13 +22,6 @@ uniform mat4 u_mvp;
 uniform mat4 u_model;
 uniform mat3 u_normals_model_matrix;
 
-struct Light {
-    float intensity;
-    vec3 color;
-    vec3 position;
-};
-
-uniform Light u_light;
 uniform vec3 u_camera_position;
 
 void main() {
@@ -41,8 +36,13 @@ void main() {
     vec3 tangent = normalize(vec3(u_normals_model_matrix * a_tangent.xyz));
     tangent = normalize(tangent - dot(tangent, normal) * normal);
     vec3 bitangent = a_tangent.w * cross(normal, tangent);
+
+    // The fragment shader rebuilds the tangent to world matrix out of them.
+    v_tangent = tangent;
+    v_bitangent = bitangent;
+    v_normal_tangent = normal;
+
     mat3 TBN = transpose(mat3(tangent, bitangent, normal));
-    v_tangent_light_position = TBN * u_light.position;
     v_tangent_view_position = TBN * u_camera_position;
     v_tangent_position = TBN * position;
 }

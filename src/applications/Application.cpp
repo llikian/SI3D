@@ -186,6 +186,19 @@ void Application::draw_imgui_windows() {
     ImGui::Begin("Environment");
     ImGui::ColorEdit3("Low Sky Color", &sky_color_low.x);
     ImGui::ColorEdit3("High Sky Color", &sky_color_high.x);
+
+    ImGui::NewLine();
+    ImGui::Checkbox("Draw Light Spheres", &scene_graph.are_lights_drawn);
+
+    for(std::size_t i = 0; i < scene_graph.lights.size(); ++i) {
+        Light& light = scene_graph.lights[i];
+
+        ImGui::PushID(static_cast<int>(i));
+        ImGui::Text("%s (%s)", light.name.c_str(), light.type_to_string());
+        ImGui::DragFloat("Intensity", &light.intensity, 0.0f);
+        ImGui::ColorEdit3("Color", &light.color.x);
+        ImGui::PopID();
+    }
     ImGui::End();
 
     ImGui::Begin("Camera");
